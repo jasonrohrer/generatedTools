@@ -1,0 +1,14 @@
+static  int            tdNumber         =   -1;
+static  unsigned char  tdFade           =    0;
+
+static  int            tdFadePoint      =  255;
+
+/* tips can be in two different vertical positions */
+static  char           tdVertPosToggle  =    0;
+/* a comment
+   that spans lines */
+static  char           tdShowGoArrow    =    0;
+
+
+/* two blank lines:  a separate table */
+static  char  other  =  0;

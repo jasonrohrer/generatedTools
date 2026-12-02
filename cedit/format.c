@@ -1103,6 +1103,64 @@ static int alignRows( TextBuffer  *inTB,
 
 
 
+/* is the line nothing but comment text (a one-line comment, or the
+   start / middle / end of a block comment)? */
+static int isCommentOnlyLine( TextBuffer  *inTB,
+                              int          inLine ) {
+    static TokenList  toks;
+    static int        init   =  0;
+    Line             *l      =  &( inTB->lines[ inLine ] );
+    int               k;
+
+    if( tb_lineIsBlank( inTB, inLine ) ) {
+        return 0;
+        }
+    if( ! init ) {
+        syn_initTokenList( &toks );
+        init = 1;
+        }
+    syn_lexLine( l->text, l->len, syn_getLineState( inTB, inLine ), &toks );
+    for( k = 0;
+         k < toks.num;
+         k ++ ) {
+        if( toks.tokens[ k ].type != TK_COMMENT ) {
+            return 0;
+            }
+        }
+    return toks.num > 0;
+    }
+
+
+
+/* walks from inFrom in direction inDir (+1 / -1) over the gap between
+   two rows of a declaration table:  at most declTableBlankLines blank
+   lines, plus any number of comment lines, which don't count (a comment
+   in the middle of a table shouldn't break its alignment).  Returns the
+   first line that isn't part of the gap (maybe out of range, or a blank
+   line when there are too many). */
+static int skipTableGap( TextBuffer  *inTB,
+                         int          inFrom,
+                         int          inDir ) {
+    int  i       =  inFrom;
+    int  blanks  =  0;
+
+    while( i >= 0 && i < inTB->numLines ) {
+        if( tb_lineIsBlank( inTB, i ) ) {
+            if( blanks >= config.declTableBlankLines ) {
+                break;
+                }
+            blanks ++;
+            }
+        else if( ! isCommentOnlyLine( inTB, i ) ) {
+            break;
+            }
+        i += inDir;
+        }
+    return i;
+    }
+
+
+
 /* if inEnd is the last line of a declaration starting at column inIndent,
    returns the declaration's first line, else -1 */
 static int declEndingAt( TextBuffer  *inTB,
@@ -1165,15 +1223,12 @@ static int alignDeclarationsAt( TextBuffer  *inTB,
     last = row.lastLine;
 
     /* a table can span a few blank lines (declTableBlankLines), the way
-       declarations at the top of a block are often grouped */
+       declarations at the top of a block are often grouped, and any
+       comments in between */
     while( 1 ) {
-        int  e  =  first - 1;
+        int  e  =  skipTableGap( inTB, first - 1, -1 );
         int  s;
 
-        while( e >= 0 && first - 1 - e < config.declTableBlankLines
-               && tb_lineIsBlank( inTB, e ) ) {
-            e --;
-            }
         s = declEndingAt( inTB, e, indent );
         if( s < 0 ) {
             break;
@@ -1181,13 +1236,8 @@ static int alignDeclarationsAt( TextBuffer  *inTB,
         first = s;
         }
     while( 1 ) {
-        int  b  =  last + 1;
+        int  b  =  skipTableGap( inTB, last + 1, 1 );
 
-        while( b < inTB->numLines
-               && b - ( last + 1 ) < config.declTableBlankLines
-               && tb_lineIsBlank( inTB, b ) ) {
-            b ++;
-            }
         if( b >= inTB->numLines
             || ! parseDeclLine( inTB, b, &row ) || row.typeStart != indent ) {
             break;
@@ -2491,13 +2541,8 @@ void fmt_formatRegion( TextBuffer  *inTB,
             i = row.lastLine;
             /* skip the rest of this run (which may span blank lines) */
             while( 1 ) {
-                int  b  =  i + 1;
+                int  b  =  skipTableGap( inTB, i + 1, 1 );
 
-                while( b <= inLastLine
-                       && b - ( i + 1 ) < config.declTableBlankLines
-                       && tb_lineIsBlank( inTB, b ) ) {
-                    b ++;
-                    }
                 if( b > inLastLine || ! parseDeclLine( inTB, b, &row ) ) {
                     break;
                     }

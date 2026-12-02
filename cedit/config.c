@@ -285,7 +285,8 @@ static ConfigEntry  entries[]  =  {
     { "declTableBlankLines", CT_INT, CF_STYLE, &config.declTableBlankLines,
       0, "a declaration table continues across this many blank lines\n"
       "(1:  one blank line groups declarations within a table, two\n"
-      "start a new table;  0:  any blank line ends the table)" },
+      "start a new table;  0:  any blank line ends the table).\n"
+      "Comment lines between declarations are ignored and don't count" },
     { "assignSpaces", CT_INT, CF_STYLE, &config.assignSpaces, 0,
       "1 = at least one space on each side of = += -= etc:  x = 6;" },
     { "compareSpaces", CT_INT, CF_STYLE, &config.compareSpaces, 0,

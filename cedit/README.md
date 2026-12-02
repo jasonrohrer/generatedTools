@@ -172,7 +172,9 @@ int myFunction( int        inArgA,
 
 - runs of declarations are lined up into a table, with pointer stars
   hanging left of the name.  One blank line inside a run keeps the
-  table going (two start a new one), and an initializer that is a call
+  table going (two start a new one), comment lines between rows
+  are ignored (they neither break the table nor count as blank), and
+  an initializer that is a call
   continuing onto more lines is still part of the table:
 
 ```c

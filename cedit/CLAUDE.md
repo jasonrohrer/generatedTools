@@ -147,7 +147,9 @@ hand (`applyEditsCur`) since a deleted gap would collapse a marker.
 Declaration rows may span lines (initializer call continued:
 `DeclRow.lastLine`;  continuation lines are re-indented after the row
 moves) and tables span `declTableBlankLines` (1) blank lines — both are
-how Jason's real code looks.  A leading storage class (`static extern register auto`) is a
+how Jason's real code looks.  Comment-only lines between rows are
+invisible to that count (`skipTableGap`;  Jason's request:  a comment,
+even a multi-line one, must not break a table).  A leading storage class (`static extern register auto`) is a
 sub-column of the type (`storageEnd`/`restStart`, gap
 `declStorageSpaces`;  `const`/`unsigned` stay with the type).  Only
 *literal* one-line initializers (number, `-`number, char, string;

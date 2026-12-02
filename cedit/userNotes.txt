@@ -1,10 +1,24 @@
 Excellent work!
 
 
---When doing search-and-replace (M-%), the field at the bottom that you type into should respond to auto-complete (M-/) by searching back through the document in both directions (and other open documents), just like it does when typing text.
+--When looking back to align things, if there is just one blank line, you look past it and keep things aligned (good!).  And if there is more than one blank line between, you treat them as separate blocks with distinct alignments.  I think this is also good.  However, if there is a comment in between, it breaks alignment.  See this example:
 
---Search-and-replace should keep a history (for both the target and the replacement) and permit cycling through with up and down arrow.
+static  int            tdMessageKeyA    =   -1;
+static  int            tdMessageKeyB    =   -1;
+static  int            tdNumber         =   -1;
+static  char           tdPriority       =    0;
+static  unsigned char  tdFade           =    0;
+static  int            tdStepsSinceSet  =    0;
 
---Ctrl-arrow (or ctrl-backspace) currently correctly honors punctuation as well as spaces when "eating" the next word.  It should also honor underscore.  Currentlyl ctrl-backspace on NUM_SHOP_SLOTS will eat the whole thing, but it should just eat SLOTS... i.e.. _ should be treated just like - for ctrl-jumping.  I.e... just add _ to your "punctuation list" that you are using for this purpose.
+static  int            tdFadePoint      =  255;
+
+/* tips can be in two different vertical positions */
+static  char  tdVertPosToggle  =  0;
+static  char  tdShowGoArrow    =  0;
+
+
+--Sometimes we WANT comments in there, even multi-line ones, but we still want the alignment to continue.  I think that your "two blank line" rule can still apply, but just ignore comments completely when counting blank lines to determine if something is a separate alignment block.
+
+
 
 
